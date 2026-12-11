@@ -1,7 +1,7 @@
 # Third-party components
 
 FrameDock's source code is provided in this package under the MIT License (see LICENSE).
-The first-run setup downloads these components from their official distributions. These binaries are not bundled in this ZIP.
+The first-run setup downloads the official Python, FFmpeg and Deno distributions. This source bundle includes the official yt-dlp 2026.12.6 Python wheel, used as a fallback when no separately installed yt-dlp executable is present. The bundled wheel contains yt-dlp license information; these other runtime binaries are not bundled.
 
 Version 1.0.2 also bundles the source distribution of gallery-dl 1.32.19 and its Python dependencies for Behance extraction. Gallery-dl is GPL-2.0-only; licenses for gallery-dl, requests, urllib3, certifi, idna, and charset-normalizer are included in their respective vendor/*.dist-info/licenses folders. Source: https://github.com/mikf/gallery-dl
 

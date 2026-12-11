@@ -26,7 +26,7 @@ function Repair-Checks {
 }
 function Copy-Diagnostics {
     $lines = [Collections.Generic.List[string]]::new()
-    $lines.Add('FrameDock 1.0.8 startup diagnostics')
+    $lines.Add('FrameDock 1.0.9 startup diagnostics')
     $lines.Add('Windows: ' + [Environment]::OSVersion.VersionString)
     foreach ($name in @('launch_error.log', 'error.log', 'startup.log')) {
         $lines.Add('--- ' + $name + ' ---')

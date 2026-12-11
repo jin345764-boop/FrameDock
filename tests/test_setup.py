@@ -3,6 +3,7 @@ import http.client
 import json
 from pathlib import Path
 import ssl
+import subprocess
 import sys
 import tempfile
 import threading
@@ -92,6 +93,7 @@ class EngineSetupTests(unittest.TestCase):
     def setUp(self):
         self.temp=tempfile.TemporaryDirectory();self.root=Path(self.temp.name)
         self.engine=Engines(self.root)
+        self.engine._bundled_ytdlp=lambda:None
         # Model Windows filenames without changing os.name process-wide on Linux.
         self.engine._path=lambda name:str(self.engine.root/(name+'.exe')) if (self.engine.root/(name+'.exe')).is_file() else None
     def tearDown(self):self.engine.close();self.temp.cleanup()
@@ -113,6 +115,16 @@ class EngineSetupTests(unittest.TestCase):
         with patch.object(self.engine,'_install_component',side_effect=second):self.engine._install(False,'')
         self.assertEqual(calls,['ffmpeg'])
         self.assertTrue(self.engine.status()['complete'])
+
+    def test_bundled_ytdlp_runs_without_system_executable(self):
+        engine = Engines(self.root)
+        engine._path = lambda name: None
+        try:
+            self.assertTrue(engine.status()['components']['yt-dlp'])
+            result = subprocess.run(engine.command() + ['--version'], capture_output=True, text=True, check=True, timeout=20)
+            self.assertEqual(result.stdout.strip(), '2026.12.06')
+        finally:
+            engine.close()
 
     def test_github_api_failure_can_use_official_release_checksums(self):
         digest='a'*64

@@ -36,10 +36,16 @@ class Engines:
             return str(path)
         return shutil.which(name) if self.system else None
 
+    def _bundled_ytdlp(self):
+        wheel = Path(__file__).resolve().parent / 'vendor' / 'yt_dlp-2026.12.6-py3-none-any.whl'
+        return wheel if wheel.is_file() else None
+
     def command(self):
         path = self._path("yt-dlp")
         if path:
             return [path]
+        if self._bundled_ytdlp():
+            return [sys.executable, str(Path(__file__).resolve().parent / 'bundled_ytdlp.py')]
         if self.system:
             return [sys.executable, "-m", "yt_dlp"]
         raise ValueError("下载组件未安装，请配置或导入下载组件。")
@@ -51,7 +57,7 @@ class Engines:
     def ready(self):
         if getattr(self, "state", {}).get("busy"):
             return False
-        has_ytdlp = bool(self._path("yt-dlp"))
+        has_ytdlp = bool(self._path("yt-dlp") or self._bundled_ytdlp())
         if not has_ytdlp and self.system:
             try:
                 import importlib.util
@@ -65,6 +71,7 @@ class Engines:
             result = dict(self.state)
             result["ready"] = self.ready()
             result["components"] = {name: bool(self._path(name)) for name in NAMES}
+            result["components"]["yt-dlp"] |= bool(self._bundled_ytdlp())
             result["complete"] = all(result["components"].values())
             if result["ready"] and not self.deno():
                 result["warning"] = "YouTube 支持组件 Deno 尚未就绪；Vimeo 等基础下载可用，部分 YouTube 视频可能受限。"
@@ -255,6 +262,8 @@ class Engines:
             if self.cancel_event.is_set():
                 break
             needed = not self._path(component) or (component == "ffmpeg" and not self._path("ffprobe"))
+            if component == "yt-dlp" and self._bundled_ytdlp():
+                needed = False
             if not update and not needed:
                 continue
             try:

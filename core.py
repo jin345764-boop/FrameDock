@@ -23,7 +23,7 @@ import urllib.request
 import uuid
 from html.parser import HTMLParser
 
-APP_VERSION = "1.0.8"
+APP_VERSION = "1.0.9"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
 ACTIVE = {"resolving", "downloading", "processing"}
 PINTEREST_SUFFIXES = ("com", "fr", "de", "ch", "jp", "cl", "ca", "it", "co.uk", "nz", "ru",

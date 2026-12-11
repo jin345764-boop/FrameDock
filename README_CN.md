@@ -1,4 +1,6 @@
-# FrameDock 视频下载器 1.0.8
+# FrameDock 视频下载器 1.0.9
+
+> 本仓库包含应用源码、Windows 启动器和 Behance 解析所需第三方组件。FrameDock 自有代码采用 MIT 许可证；第三方组件使用各自许可证，详见 [THIRD_PARTY.md](THIRD_PARTY.md)。
 
 面向 Windows 10 / 11 64 位的本地视频下载工具。界面在浏览器打开，下载服务和文件保存在本机。
 
@@ -6,7 +8,7 @@
 
 1. 将整个 ZIP **全部解压**。
 2. 双击 **安装并创建桌面快捷方式.bat**。程序会复制到 `%LOCALAPPDATA%\FrameDock\app`，并在你实际使用的桌面创建 **FrameDock** 快捷方式（包括已重定向到 OneDrive 的桌面）。无需管理员权限。
-3. 第一次会自动下载官方便携 Python、yt-dlp、Deno 和 FFmpeg；不需要手动安装 Python、输入命令或管理员权限。运行时和工具约需下载 200 MB，实际随上游版本变化。
+3. 包内附有官方 yt-dlp Python 安装包；第一次会自动下载官方便携 Python、Deno 和 FFmpeg；不需要手动安装 Python、输入命令或管理员权限。运行时和工具约需下载 200 MB，实际随上游版本变化。
 4. 浏览器工作台出现后，等待顶部提示“下载组件已就绪”。
 
 以后直接双击桌面的 **FrameDock** 图标。采用上述安装方式后，原解压目录可以删除。也可直接运行解压目录的 `FrameDock.exe` / `Start.bat` 作为便携版；这种方式的快捷方式仍依赖该解压目录，需要保留它。
@@ -85,13 +87,20 @@ Python 下载或签名校验失败会在启动窗口提示；下载组件失败�
 
 **浏览器打不开工作台**：重新双击 FrameDock.exe。只打开 `web/index.html` 无法下载，必须由本地服务启动。若仍失败，查看 `%LOCALAPPDATA%\FrameDock\error.log`。
 
+## yt-dlp 是怎么安装的？
+
+普通 Windows 用户不需要在 PowerShell 中单独安装 yt-dlp。仓库内的 `vendor/yt_dlp-2026.12.6-py3-none-any.whl` 是官方 yt-dlp 本体；如没有单独下载的 yt-dlp.exe，FrameDock 会调用该随包版本。首次启动仍需要下载便携 Python、FFmpeg 等其他组件；可在“下载设置 → 下载组件”查看状态。如果显示“已就绪”，但下载失败，请打开任务详情检查网络、代理、登录权限或平台限制。PowerShell 找不到 `yt-dlp` 命令，并不代表 FrameDock 中缺少该组件。
+
+`requirements-dev.txt` 用于开发和自动化测试，固定本次测试使用的 yt-dlp Python 版本。随包的 yt-dlp 是跨平台 Python wheel，不是 yt-dlp.exe。它需要 FrameDock 的 Python 运行时，不会自动更新已经安装在其他电脑上的 FrameDock。应用内“检查并更新全部组件”使用官方发布源更新组件。
+
 ## 开发与验证
 
 项目使用 Python 标准库和原生 Windows 启动器，不依赖在线网页服务器。
 
-已有 Python 3.11+、yt-dlp 与 FFmpeg 的开发环境可运行：
+已有 Python 3.11+ 和 FFmpeg 的开发环境可运行以下命令。测试中还需要 Python 可导入的 yt-dlp，以及可在 PATH 中找到的 yt-dlp、ffmpeg 和 ffprobe：
 
 ```text
+python -m pip install -r requirements-dev.txt
 python app.py --system-tools
 python -m unittest discover -s tests -v
 ```
