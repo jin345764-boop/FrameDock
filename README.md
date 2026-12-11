@@ -87,6 +87,12 @@ Python 下载或签名校验失败会在启动窗口提示；下载组件失败�
 
 **浏览器打不开工作台**：重新双击 FrameDock.exe。只打开 `web/index.html` 无法下载，必须由本地服务启动。若仍失败，查看 `%LOCALAPPDATA%\FrameDock\error.log`。
 
+## yt-dlp 是怎么安装的？
+
+普通 Windows 用户不需要在 PowerShell 中单独安装 yt-dlp。FrameDock 首次配置时会下载官方 Windows 组件；可在“下载设置 → 下载组件”查看状态。如果显示“已就绪”，但下载失败，请打开任务详情检查网络、代理、登录权限或平台限制。PowerShell 找不到 `yt-dlp` 命令，并不代表 FrameDock 中缺少该组件。
+
+`requirements-dev.txt` 用于开发和自动化测试，固定本次测试使用的 yt-dlp Python 版本；它不包含 Windows 可执行文件，也不会为已安装的 FrameDock 自动更换下载组件。应用内“检查并更新全部组件”使用官方发布源更新组件。
+
 ## 开发与验证
 
 项目使用 Python 标准库和原生 Windows 启动器，不依赖在线网页服务器。
@@ -94,7 +100,7 @@ Python 下载或签名校验失败会在启动窗口提示；下载组件失败�
 已有 Python 3.11+ 和 FFmpeg 的开发环境可运行以下命令。测试中还需要 Python 可导入的 yt-dlp，以及可在 PATH 中找到的 yt-dlp、ffmpeg 和 ffprobe：
 
 ```text
-python -m pip install yt-dlp
+python -m pip install -r requirements-dev.txt
 python app.py --system-tools
 python -m unittest discover -s tests -v
 ```

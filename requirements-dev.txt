@@ -1,0 +1,2 @@
+# Version used for the current automated test run
+yt-dlp==2026.12.6
