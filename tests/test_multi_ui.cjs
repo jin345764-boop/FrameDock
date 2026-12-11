@@ -1,0 +1,25 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const {JSDOM, VirtualConsole} = require('jsdom');
+const root = path.resolve(__dirname,'..');
+const dom = new JSDOM(fs.readFileSync(path.join(root,'web/index.html'),'utf8'),{url:'http://127.0.0.1:1234/#token=test',runScripts:'outside-only',virtualConsole:new VirtualConsole()});
+const win=dom.window;
+const settings={folder:'/tmp/downloads',mode:'original',quality:1080,concurrency:2,proxy:'',cookies:'',playlist:false};
+const base={platform:'Behance',title:'作品 · 3 个视频源',url:'https://www.behance.net/gallery/123/project',state:'completed',options:settings,progress:100,created:1,error:'',speed:'',eta:'',logs:[],items:3,item:3};
+const state={settings,engine:{ready:true,error:'',warning:'',busy:false,message:'ready',components:{}},jobs:[{...base,id:'multi',files:['/tmp/a.mp4','/tmp/b.mp4','/tmp/c.mp4']},{...base,id:'single',items:1,item:1,files:['/tmp/only.mp4']}]};
+const calls=[];
+win.AbortSignal=global.AbortSignal;
+win.fetch=async(url,opts)=>{if(url==='/api/open')calls.push(JSON.parse(opts.body));return {ok:true,json:async()=>url==='/api/state'?state:{ok:true}};};
+win.eval(fs.readFileSync(path.join(root,'web/app.js'),'utf8'));
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+(async()=>{try{
+  for(let n=0;n<100&&!win.document.querySelector('[data-id="multi"] [data-action="open"]');n++)await delay(20);
+  const multi=win.document.querySelector('[data-id="multi"] [data-action="open"]');
+  const single=win.document.querySelector('[data-id="single"] [data-action="open"]');
+  assert.equal(multi.textContent,'打开目录');assert.equal(single.textContent,'打开');
+  assert.match(win.document.querySelector('[data-id="multi"]').textContent,/已保存 3 个文件/);
+  multi.click();await delay(30);single.click();await delay(30);
+  assert.deepEqual(calls,[{id:'multi',file:false},{id:'single',file:true}]);
+  console.log('DOM open behaviour verified for multi-file and single-file tasks.');
+}finally{win.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
