@@ -79,14 +79,14 @@ function render() {
   $('queue-total').textContent = visible.length + ' 项';
   $('empty').hidden = visible.length > 0;
   $('empty').querySelector('h3').textContent = jobs.length ? (currentView === 'completed' ? '完成的视频会出现在这里' : '当前筛选下没有任务') : '下一支好片，从一个链接开始';
-  $('empty').querySelector('p').textContent = jobs.length ? '你可以回到下载队列，继续或重试其他任务。' : '粘贴视频链接，支持 YouTube、Behance、Vimeo、Pinterest、Facebook 和哔哩哔哩。';
+  $('empty').querySelector('p').textContent = jobs.length ? '你可以回到下载队列，继续或重试其他任务。' : '粘贴视频链接，支持 YouTube、Behance、Vimeo、Pinterest、Facebook、Instagram 和哔哩哔哩。';
   const rows = visible.map(job => {
     const e = escapeHTML;
     const quality = job.options.mode === 'mp3' ? '仅音频' : job.options.quality ? job.options.quality+'p 上限' : '最高可用';
     let status = stateNames[job.state] || job.state;
     if(job.state === 'queued' && !state.engine.ready) status = '等待组件';
-    const platformStyle = {YouTube:'yt',Behance:'be',Vimeo:'vi',Pinterest:'pi',Facebook:'fb','哔哩哔哩':'bili'}[job.platform] || 'vi';
-    const symbol = {YouTube:'▶',Vimeo:'v',Behance:'Bē',Pinterest:'P',Facebook:'f','哔哩哔哩':'哔'}[job.platform] || '▶';
+    const platformStyle = {YouTube:'yt',Behance:'be',Vimeo:'vi',Pinterest:'pi',Facebook:'fb',Instagram:'ig','哔哩哔哩':'bili'}[job.platform] || 'vi';
+    const symbol = {YouTube:'▶',Vimeo:'v',Behance:'Bē',Pinterest:'P',Facebook:'f',Instagram:'ig','哔哩哔哩':'哔'}[job.platform] || '▶';
     let actions = `<button class="text-button" data-action="detail">详情</button>`;
     if(activeStates.includes(job.state) || job.state === 'queued') actions = `<button class="text-button" data-action="pause">暂停</button>`+actions+`<button class="text-button danger" data-action="cancel">取消</button>`;
     else if(job.state === 'paused') actions = `<button class="text-button" data-action="start">继续</button>`+actions+`<button class="text-button danger" data-action="remove">移除</button>`;

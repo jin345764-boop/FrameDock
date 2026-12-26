@@ -1,4 +1,8 @@
-# FrameDock 1.0.9 验证记录
+# FrameDock 1.0.10 验证记录
+
+## Instagram 功能验证
+
+Instagram 视频帖子与 Reels 链接识别、移动端链接转换、批量队列、重复链接、代理与 Cookies 参数传递的自动化测试通过。Linux 测试环境全部 54 项 Python 测试通过，前端 JavaScript 语法检查通过。未进行 Instagram 真实在线下载、分享短链跳转和 Windows 安装实测；平台登录、网络和接口变化可能影响实际下载。
 
 ## 1.0.9 随包 yt-dlp 验证
 

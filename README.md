@@ -1,4 +1,4 @@
-# FrameDock 视频下载器 1.0.9
+# FrameDock 视频下载器 1.0.10
 
 > 本仓库包含应用源码、Windows 启动器和 Behance 解析所需第三方组件。FrameDock 自有代码采用 MIT 许可证；第三方组件使用各自许可证，详见 [THIRD_PARTY.md](THIRD_PARTY.md)。
 
@@ -25,7 +25,7 @@
 
 ## 怎么下载
 
-将完整视频链接粘贴到输入框，多个链接每行一条，点击“添加并下载”。支持 YouTube、Vimeo、Pinterest 视频 Pin、Facebook 视频与 Reels、哔哩哔哩视频混合批量，以及含有可识别视频的 Behance 作品页；可导入 UTF-8 TXT，每批最多 1000 个不同链接。
+将完整视频链接粘贴到输入框，多个链接每行一条，点击“添加并下载”。支持 YouTube、Vimeo、Pinterest 视频 Pin、Facebook 视频与 Reels、Instagram 视频与 Reels、哔哩哔哩视频混合批量，以及含有可识别视频的 Behance 作品页；可导入 UTF-8 TXT，每批最多 1000 个不同链接。
 
 - **MP4 · 剪辑兼容**：优先获取 H.264 视频与 AAC 音频；若源编码不兼容，会自动转换为 H.264 / AAC。自动转换可能比较慢，需要预留磁盘空间。
 - **视频 · 原画质格式**：保留下载源的编码；需要音视频合并时采用 MKV，单文件源可能保留 MP4 / WebM 等原容器。适合保留平台公开提供的最高画质。
@@ -50,6 +50,10 @@
 ## 哔哩哔哩的支持范围
 
 支持粘贴 bilibili.com 视频及 b23.tv 分享短链接；保留 `p` 参数，用于选择对应分 P。下载全部分 P 可尝试使用不含 p 参数的链接并勾选展开播放列表。清晰度及观看权限由网站和账号决定；必要时在设置中选择自己导出的哔哩哔哩 cookies.txt。实际在线下载与 Windows 升级仍需验证。
+
+## Instagram 的支持范围
+
+支持 Instagram 视频帖子和 Reels 链接；可一次粘贴多条链接，每行一条，并与其他平台混合加入下载队列。分享链接可尝试直接粘贴；若解析失败，请在浏览器打开视频并复制完整链接。图片帖子不包含视频。部分内容需要登录或受平台限制，可在下载设置中选择自己导出的 Instagram Netscape 格式 cookies.txt，当前一次只能使用一个 Cookies 文件。Instagram 真实在线下载和 Windows 安装尚未在本次环境中验证。
 
 ## Facebook 的支持范围
 

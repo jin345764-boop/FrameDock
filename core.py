@@ -23,7 +23,7 @@ import urllib.request
 import uuid
 from html.parser import HTMLParser
 
-APP_VERSION = "1.0.9"
+APP_VERSION = "1.0.10"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
 ACTIVE = {"resolving", "downloading", "processing"}
 PINTEREST_SUFFIXES = ("com", "fr", "de", "ch", "jp", "cl", "ca", "it", "co.uk", "nz", "ru",
@@ -35,6 +35,7 @@ DOMAINS = {"YouTube": ("youtube.com", "youtu.be", "youtube-nocookie.com"),
            "Vimeo": ("vimeo.com", "vimeopro.com"), "Behance": ("behance.net",),
            "Pinterest": ("pin.it",) + tuple("pinterest." + suffix for suffix in PINTEREST_SUFFIXES),
            "Facebook": ("facebook.com", "fb.watch"),
+           "Instagram": ("instagram.com",),
            "哔哩哔哩": ("bilibili.com", "b23.tv", "bilibili.tv")}
 
 
@@ -50,15 +51,17 @@ def normalize_url(value, playlist=False):
     value = value.strip().rstrip(".,，。;；!！)）]】>\"'")
     parsed = urllib.parse.urlsplit(value)
     if parsed.scheme not in {"http", "https"} or not platform_of(value):
-        raise ValueError("请输入 YouTube、Vimeo、Behance、Pinterest、Facebook 或哔哩哔哩的完整 http/https 链接。")
+        raise ValueError("请输入 YouTube、Vimeo、Behance、Pinterest、Facebook、Instagram 或哔哩哔哩的完整 http/https 链接。")
     if parsed.username or parsed.password or parsed.port not in {None, 80, 443}:
         raise ValueError("链接中不能包含账号、密码或自定义端口。")
     host = parsed.hostname.lower()
     query = urllib.parse.parse_qs(parsed.query)
-    if platform_of(value) in {"Facebook", "哔哩哔哩"}:
-        # Facebook share/watch links and Bilibili's p= part selector require query parameters.
+    if platform_of(value) in {"Facebook", "Instagram", "哔哩哔哩"}:
+        # Preserve sharing parameters and Bilibili's p= selector.
         if host == "m.bilibili.com" and parsed.path.startswith('/video/'):
             host = "www.bilibili.com"
+        if host in {"instagram.com", "m.instagram.com"}:
+            host = "www.instagram.com"
         return urllib.parse.urlunsplit(("https", host, parsed.path or "/", parsed.query, ""))
     if platform_of(value) == "YouTube":
         video_id = query.get("v", [""])[0]
@@ -314,6 +317,8 @@ def human_error(text, platform):
         return "平台限制了请求。请更新下载组件、稍后重试，并确认原链接可正常播放。"
     if platform == "Facebook" and any(s in lower for s in ("cannot parse data", "no video formats", "unsupported url")):
         return "未能解析 Facebook 视频。可能需要登录、视频受限或页面暂不兼容；请确认可播放并查看任务详情。"
+    if platform == "Instagram" and any(s in lower for s in ("cannot parse data", "no video formats", "unsupported url", "unable to extract")):
+        return "未能解析 Instagram 视频。请确认链接是视频或 Reels；分享短链可尝试打开后复制完整链接。部分内容需要登录或受到平台限制。"
     if platform == "哔哩哔哩" and any(s in lower for s in ("precondition failed", "unable to extract", "no video formats")):
         return "未能解析哔哩哔哩视频。可能需要登录、视频受限或页面暂不兼容；请确认可播放并查看任务详情。"
     if platform == "Pinterest" and any(s in lower for s in ("no video formats", "no video found")):

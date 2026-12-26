@@ -35,6 +35,38 @@ def wait_for(predicate, timeout=10):
 
 
 class LinkTests(unittest.TestCase):
+    def test_instagram_video_links_and_batch_processing(self):
+        from yt_dlp.extractor.instagram import InstagramIE
+        urls = [
+            'https://www.instagram.com/reel/CxTest12345/?igsh=share123',
+            'https://instagram.com/p/CxTest54321/?utm_source=copy_link',
+            'https://m.instagram.com/tv/CxTest98765/?feature=share',
+        ]
+        links, errors = parse_links('\n'.join(urls + [urls[0]]))
+        self.assertFalse(errors)
+        self.assertEqual(len(links), 3)
+        self.assertEqual([platform_of(url) for url in links], ['Instagram'] * 3)
+        for link in links:
+            self.assertTrue(InstagramIE.suitable(link), link)
+        self.assertIn('igsh=share123', links[0])
+        self.assertIn('utm_source=copy_link', links[1])
+        self.assertTrue(links[2].startswith('https://www.instagram.com/tv/'))
+        for url in ['https://instagram.com.evil.test/reel/123', 'https://user:pass@instagram.com/reel/123']:
+            with self.subTest(url=url), self.assertRaises(ValueError):
+                normalize_url(url)
+
+    def test_instagram_passes_cookies_and_proxy_to_downloader(self):
+        with tempfile.TemporaryDirectory() as folder:
+            cookie = Path(folder) / 'cookies.txt'
+            cookie.write_text('# Netscape HTTP Cookie File\n')
+            options = validate_options({'folder': folder, 'proxy': 'http://127.0.0.1:7890', 'cookies': str(cookie)})
+            url = normalize_url('https://www.instagram.com/reel/CxTest12345/?igsh=xyz')
+            argv = command_for(FakeEngine(), url, options, 'Instagram')
+            self.assertEqual(argv[argv.index('--proxy') + 1], options['proxy'])
+            self.assertEqual(argv[argv.index('--cookies') + 1], str(cookie))
+            self.assertEqual(argv[-2:], ['--', url])
+            self.assertIn('Instagram', argv[argv.index('--output') + 1])
+
     def test_facebook_and_bilibili_video_links_and_extractors(self):
         from yt_dlp.extractor.facebook import FacebookIE, FacebookReelIE
         from yt_dlp.extractor.bilibili import BiliBiliIE
@@ -181,11 +213,11 @@ class QueueTests(unittest.TestCase):
         self.assertTrue(Path(job['files'][0]).is_file())
 
     def test_new_platforms_share_existing_batch_queue(self):
-        result=self.manager.add('https://www.facebook.com/reel/123456\nhttps://www.bilibili.com/video/BV1xx411c7mD',self.options)
-        self.assertEqual(result['added'],2)
-        wait_for(lambda:len(self.manager.snapshot()['jobs'])==2 and all(j['state'] in {'completed','failed'} for j in self.manager.snapshot()['jobs']))
+        result=self.manager.add('https://www.facebook.com/reel/123456\nhttps://www.bilibili.com/video/BV1xx411c7mD\nhttps://www.instagram.com/reel/ABC123\nhttps://www.instagram.com/p/DEF456',self.options)
+        self.assertEqual(result['added'],4)
+        wait_for(lambda:len(self.manager.snapshot()['jobs'])==4 and all(j['state'] in {'completed','failed'} for j in self.manager.snapshot()['jobs']))
         jobs=self.manager.snapshot()['jobs']
-        self.assertEqual({j['platform'] for j in jobs},{'Facebook','哔哩哔哩'})
+        self.assertEqual({j['platform'] for j in jobs},{'Facebook','Instagram','哔哩哔哩'})
         self.assertTrue(all(j['state']=='completed' for j in jobs),jobs)
         for job in jobs:
             self.assertIn(job['platform'],Path(job['files'][0]).parts)
