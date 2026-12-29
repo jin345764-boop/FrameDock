@@ -74,7 +74,7 @@ class Downloader:
                     self._check_cancel()
                     part.unlink(missing_ok=True)
                     self.last_method = name
-                    self.report(message=f"{label} · {name}" + (" · 重试" if attempt else ""), progress=0)
+                    self.report(message=f"{label}（{name}）" + ("，正在重试" if attempt else ""), progress=0)
                     try:
                         transfer(url, part, maximum, label)
                         if not part.is_file() or part.stat().st_size == 0:
@@ -139,7 +139,7 @@ class Downloader:
                     raise DownloadError("组件文件超出预期大小。")
                 if time.monotonic() > deadline:
                     raise DownloadError("系统下载通道超时。")
-                self.report(message=f"{label} · {self.last_method} · {received / 1048576:.1f} MB", progress=0)
+                self.report(message=f"{label}（{self.last_method}），{received / 1048576:.1f} MB", progress=0)
                 time.sleep(0.25)
             stdout, stderr = process.communicate()
             if process.returncode:
@@ -174,7 +174,7 @@ class Downloader:
                 received += len(block)
                 if received > maximum:
                     raise DownloadError("组件文件超出预期大小。")
-                self.report(message=f"{label} · {received / 1048576:.1f} MB" +
+                self.report(message=f"{label}，{received / 1048576:.1f} MB" +
                     (f" / {length / 1048576:.1f} MB" if length else ""), progress=min(100, received*100/length) if length else 0)
             if length and received != length:
                 raise DownloadError("连接提前中断，文件未下载完整。")

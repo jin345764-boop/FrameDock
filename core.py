@@ -23,7 +23,7 @@ import urllib.request
 import uuid
 from html.parser import HTMLParser
 
-APP_VERSION = "1.0.10"
+APP_VERSION = "1.0.11"
 USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36"
 ACTIVE = {"resolving", "downloading", "processing"}
 PINTEREST_SUFFIXES = ("com", "fr", "de", "ch", "jp", "cl", "ca", "it", "co.uk", "nz", "ru",
@@ -265,7 +265,7 @@ def behance_display_title(project_url, count):
     project = urllib.parse.unquote(parts[2]).replace('-', ' ') if len(parts) >= 3 else ''
     if not project:
         project = ('作品 ' + parts[1]) if len(parts) >= 2 else '作品'
-    return f"{project[:100]} · {count} 个视频源"
+    return f"{project[:100]}（{count} 个视频源）"
 
 
 def command_for(engine, url, options, platform, referer=None):

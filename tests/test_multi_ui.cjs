@@ -6,7 +6,7 @@ const root = path.resolve(__dirname,'..');
 const dom = new JSDOM(fs.readFileSync(path.join(root,'web/index.html'),'utf8'),{url:'http://127.0.0.1:1234/#token=test',runScripts:'outside-only',virtualConsole:new VirtualConsole()});
 const win=dom.window;
 const settings={folder:'/tmp/downloads',mode:'original',quality:1080,concurrency:2,proxy:'',cookies:'',playlist:false};
-const base={platform:'Behance',title:'作品 · 3 个视频源',url:'https://www.behance.net/gallery/123/project',state:'completed',options:settings,progress:100,created:1,error:'',speed:'',eta:'',logs:[],items:3,item:3};
+const base={platform:'Behance',title:'作品（3 个视频源）',url:'https://www.behance.net/gallery/123/project',state:'completed',options:settings,progress:100,created:1,error:'',speed:'',eta:'',logs:[],items:3,item:3};
 const state={settings,engine:{ready:true,error:'',warning:'',busy:false,message:'ready',components:{}},jobs:[{...base,id:'multi',files:['/tmp/a.mp4','/tmp/b.mp4','/tmp/c.mp4']},{...base,id:'single',items:1,item:1,files:['/tmp/only.mp4']}]};
 const calls=[];
 win.AbortSignal=global.AbortSignal;

@@ -6,7 +6,7 @@ $appRoot = $PSScriptRoot
 $dataRoot = Join-Path $env:LOCALAPPDATA 'FrameDock'
 $runtimeRoot = Join-Path $dataRoot 'runtime'
 $pythonExe = Join-Path $runtimeRoot 'python.exe'
-$appVersion = '1.0.10'
+$appVersion = '1.0.11'
 $startupMutex = $null
 $hasStartupMutex = $false
 

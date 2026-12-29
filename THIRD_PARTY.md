@@ -19,4 +19,6 @@ https://github.com/yt-dlp/yt-dlp/wiki/EJS
 Behance's embed types are documented at:
 https://help.behance.net/hc/en-us/articles/204484594-Guide-Embedding-Media
 
+The interface uses Radix Colors, MIT licensed; see web/RADIX_COLORS_LICENSE.txt. Source: https://github.com/radix-ui/colors
+
 The UI uses no remote fonts, analytics, or externally hosted scripts.
